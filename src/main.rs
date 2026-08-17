@@ -16,7 +16,6 @@ use std::io;
 use std::io::Write;
 
 use std::fs::File;
-use std::io::BufReader;
 use std::path::Path;
 use std::process;
 
@@ -112,51 +111,46 @@ fn run_backup(opt: &Options) -> bool {
         return false;
     }
     let config = result.unwrap();
-    let mut config_reader = BufReader::new(config);
-    loop {
-        match task::Task::from_reader(&mut config_reader, opt.debug) {
-            Ok(task) => {
-                if task.is_update_task() {
-                    println!("Found update task.");
-                } else {
-                    if opt.up_only {
-                        continue;
-                    }
-                    println!("Found backup task.");
-                }
-                if opt.id_tasks {
-                    println!("Task ID: {}", task.get_id());
-                }
-                if opt.ask || task.should_confirm() {
-                    let prompt = format!(
-                        "{} {}\nRun task?",
-                        match task.is_update_task() {
-                            true => match opt.download {
-                                true => "Download",
-                                false => "Upload",
-                            },
-                            false => "Backup",
-                        },
-                        task.get_description()
-                    );
-                    if !get_yn(&prompt, true) {
-                        continue;
-                    }
-                }
-                if let Err(why) = task.run_task(opt.quiet, opt.debug, opt.dry_run) {
-                    let err = format!("Backup failed: {}", why);
-                    if operation_failed(&err, opt.quit_on_fail) {
-                        break;
-                    }
-                }
+    let config = serde_json::from_reader(config);
+    if let Err(why) = config {
+        let err = format!("Failed to parse configuration file: {}", why);
+        operation_failed(&err, true);
+        return false;
+    }
+    let config: task::RsBackupConfiguration = config.unwrap();
+    for task in config.iter() {
+        if task.is_update_task() {
+            println!("Found update task.");
+        } else {
+            if opt.up_only {
+                continue;
             }
-            Err(err) => match err.as_str() {
-                "EOF" => break,
-                _ => {
-                    println!("Failed to construct task: {}", err);
-                    return false;
-                }
-            },
+            println!("Found backup task.");
+        }
+        if opt.id_tasks {
+            println!("Task ID: {}", task.get_id());
+        }
+        if opt.ask || task.should_confirm() {
+            let prompt = format!(
+                "{} {}\nRun task?",
+                match task.is_update_task() {
+                    true => match opt.download {
+                        true => "Download",
+                        false => "Upload",
+                    },
+                    false => "Backup",
+                },
+                task.get_description()
+            );
+            if !get_yn(&prompt, true) {
+                continue;
+            }
+        }
+        if let Err(why) = task.run_task(opt.quiet, opt.debug, opt.dry_run) {
+            let err = format!("Backup failed: {}", why);
+            if operation_failed(&err, opt.quit_on_fail) {
+                break;
+            }
         }
     }
     println!("Backup complete.");

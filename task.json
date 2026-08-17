@@ -38,6 +38,10 @@
         "type": "string",
         "description": "Destination path for the backup"
       },
+      "backup path": {
+        "type": "string",
+        "description": "Path to iterative backup folders (all are used for comparisons)"
+      },
       "link destinations": {
         "$ref": "#/definitions/path list",
         "description": "Destination paths to which to create hardlinks when unchanged"
