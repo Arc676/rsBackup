@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "title": "rsBackup Configuration",
+  "description": "Configuration file schema for rsbackup",
+  "definitions": {
+    "path list": {
+      "description": "A list of paths to files",
+      "type": "array",
+      "additionalItems": false,
+      "items": { "type": "string", "description": "Path to file" }
+    }
+  },
+  "additionalItems": false,
+  "items": {
+    "type": "object",
+    "title": "Task",
+    "description": "Backup task description",
+    "additionalProperties": false,
+    "required": ["id", "source", "destination"],
+    "properties": {
+      "id": { "type": "string", "description": "Task identifier" },
+      "update": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether the backup task is an update-type task"
+      },
+      "always confirm": {
+        "type": "boolean",
+        "default": false,
+        "description": "Whether to always ask the user for confirmation before running this task"
+      },
+      "source": {
+        "type": "string",
+        "description": "Source path for the backup"
+      },
+      "destination": {
+        "type": "string",
+        "description": "Destination path for the backup"
+      },
+      "link destinations": {
+        "$ref": "#/definitions/path list",
+        "description": "Destination paths to which to create hardlinks when unchanged"
+      },
+      "compare destinations": {
+        "$ref": "#/definitions/path list",
+        "description": "Additional comparison paths for backups"
+      },
+      "exclude others": {
+        "type": "boolean",
+        "default": false,
+        "description": "Exclude all files not specified by inclusion filters"
+      },
+      "exclude from": {
+        "type": "string",
+        "description": "File with patterns to exclude from backup"
+      },
+      "include from": {
+        "type": "string",
+        "description": "File with patterns to include in backup"
+      },
+      "files from": {
+        "type": "string",
+        "description": "File with exact filenames to include in backup"
+      }
+    }
+  }
+}

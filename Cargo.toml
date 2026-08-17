@@ -8,6 +8,7 @@ edition = "2021"
 # rsbackup
 structopt = "0.3.21"
 chrono = "0.4"
+typify = "0.6.1"
 # egui frontend
 eframe = "0.16.0" # Gives us egui, epi and web+native backends
 serde = { version = "1", features = ["derive"], optional = true }
